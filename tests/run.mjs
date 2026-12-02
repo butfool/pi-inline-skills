@@ -169,6 +169,29 @@ try {
   check(afterMultiple.length === 3);
   check(afterMultiple.slice(-2).map((entry) => entry.details.name).join() === "simplify,find-docs");
 
+  // Pi lists the skills it found when it loaded resources. A skill removed since then keeps
+  // its command while the file it points at is gone; expanding it, or completing it, must not
+  // read that file.
+  rmSync(join(skillsRoot, "simplify"), { recursive: true });
+
+  const removedInput = await session.extensionRunner.emitInput("请使用 $simplify", undefined, "rpc", undefined);
+  check(removedInput.action === "continue");
+  check(customMessages().length === 3);
+  check(names("$simplify").length === 0);
+  check(names("$find-docs 和 $simplify").join() === "find-docs");
+
+  const afterRemoval = extension.createSkillProvider(
+    new tui.CombinedAutocompleteProvider([], cwd),
+    () =>
+      new Map(
+        extension.collectSkillInvocations("$find-docs $simplify", commands).map((skill) => [skill.name, skill]),
+      ),
+  );
+  const removedSuggestion = await afterRemoval.getSuggestions(["使用 $sim"], 0, "使用 $sim".length, {
+    signal: new AbortController().signal,
+  });
+  check(removedSuggestion === null);
+
   session.dispose();
 
   const fileLoader = new sdk.DefaultResourceLoader({

@@ -41,6 +41,7 @@ pi install npm:@butcool/pi-inline-skills
 | `/tmp/$find-docs`、`foo$find-docs` | 原样保留，路径与标识符尾巴不展开 |
 | 消息开头的 `/skill:find-docs` | 交给 Pi 自己展开，不重复加载 |
 | 消息中间或行内的 `/skill:find-docs` | 展开 |
+| 技能目录在 Pi 加载后被删除 | 标记原样保留，不再读取已消失的文件 |
 
 补全列表需要标记前是行首或空白（Pi 编辑器的触发规则）；紧邻中文写的 `$find-docs` 不会弹候选，但发送时照常展开。
 

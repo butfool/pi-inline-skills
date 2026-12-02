@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.2] - 2026-12-02
+
+- A skill whose directory is removed after Pi listed it, as an `spm` sync does, is no longer expanded from the missing file. Its marker stays literal text until Pi reloads resources, and the completion list stops offering it.
+
 ## [1.0.1] - 2026-11-04
 
 - Publish through npm trusted publishing, so the release carries a provenance statement.

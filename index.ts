@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
   getMarkdownTheme,
@@ -43,12 +43,21 @@ const LEADING_SKILL_COMMAND = /^\/skill:(\S+)/u;
 
 const MAX_SUGGESTIONS = 20;
 
+/**
+ * The skills a command list names, keyed by name.
+ *
+ * Pi reports the skills it found when it loaded resources. A skill removed since then, by an
+ * `spm` sync or by deleting its directory, keeps its command in that list while the file the
+ * command points at is gone. Such a command no longer names a skill, so it is left out here
+ * instead of being expanded from a file that no longer exists.
+ */
 function skillMap(commands: readonly SlashCommandInfo[]): Map<string, SkillRef> {
   const skills = new Map<string, SkillRef>();
   for (const command of commands) {
     if (command.source !== "skill") continue;
     const name = command.name.startsWith("skill:") ? command.name.slice(6) : command.name;
     const path = command.sourceInfo.path;
+    if (!existsSync(path)) continue;
     skills.set(name, {
       name,
       path,
